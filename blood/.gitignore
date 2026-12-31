@@ -1,0 +1,13 @@
+.blood/
+*.exe
+*.dll
+*.pdb
+*.lib
+*.exp
+*.o
+*.obj
+/moodlecrawler_blood
+
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

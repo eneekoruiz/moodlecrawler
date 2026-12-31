@@ -1,0 +1,10 @@
+Package {
+    name: "moodlecrawler_blood"
+    version: "0.1.0"
+    entry: "moodlecrawler_blood.main"
+    toolchain: "0.0.28"
+    grants: [
+        Grant { via: ["sql.sqlite", "bsqlite"], source: .Blood, caps: [.Clock, .Fs, .Random, .Stdio] }
+    ]
+    deps: [Dep { name: "sql.sqlite", source: .Blood, caps: [.Clock, .Fs, .Random, .Stdio] }, Dep { name: "sql", source: .Blood, caps: [.Clock] }]
+}
