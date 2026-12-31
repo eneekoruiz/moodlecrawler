@@ -31,3 +31,7 @@ Thumbs.db
 
 # Tool metadata
 .sixth/
+
+# Tus asignaturas y el índice de tus apuntes
+cursos.txt
+.apuntes.sqlite*

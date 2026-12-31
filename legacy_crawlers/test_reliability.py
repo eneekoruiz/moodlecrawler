@@ -26,7 +26,7 @@ class TestCrawlerReliability(unittest.TestCase):
         crawler.init_db(self.db_path)
 
     def tearDown(self):
-        shutil.rmtree(self.tmp_dir)
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)  # en Windows, SQLite aún puede tenerlo abierto
 
     def test_semaphore_ownership(self):
         """Verifica que el semáforo no se libera doblemente y que _sem_owned funciona."""

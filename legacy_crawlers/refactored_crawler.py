@@ -1,3 +1,4 @@
+import filecmp
 import os
 import re
 import time
@@ -305,10 +306,24 @@ def download_file(session, url, target_dir, file_name_base):
             print(f"  [Omitido] Ya existe de igual tamaño: {os.path.basename(final_path)}")
             return
             
-        with open(final_path, 'wb') as f:
-            for chunk in response.iter_content(chunk_size=8192):
-                f.write(chunk)
-                
+        # Se descarga aparte: si se corta, no queda un archivo a medias, y si ya hay uno igual no se guarda
+        # otra copia (sin tamaño del servidor, cada pasada dejaba un «(1)», «(2)»… nuevo).
+        part = f"{final_path}.part"
+        try:
+            with open(part, 'wb') as f:
+                for chunk in response.iter_content(chunk_size=8192):
+                    f.write(chunk)
+            stem, ext = os.path.splitext(make_windows_safe_path(os.path.join(safe_dir, clean_name(final_name))))
+            versions = [f"{stem}{ext}"] + [f"{stem} ({n}){ext}" for n in range(1, 100)]
+            twin = next((path for path in versions if os.path.exists(path) and filecmp.cmp(part, path, shallow=False)), None)
+            if twin:
+                print(f"  [Omitido] Ya lo tienes igual: {os.path.basename(twin)}")
+                return
+            os.replace(part, final_path)
+        finally:
+            if os.path.exists(part):
+                os.remove(part)
+
         print(f"  [Descargado OK] {os.path.basename(final_path)}")
     except Exception as e:
         print(f"  [Error] Fallo descargando {url} -> {e}")

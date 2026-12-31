@@ -9,7 +9,8 @@ Herramienta de línea de comandos en Python para la descarga automatizada, index
 Automatiza la tediosa tarea de revisar asignatura por asignatura en la plataforma universitaria para descargar presentaciones, ejercicios y PDFs, garantizando que el estudiante mantenga una copia local sincronizada y actualizada en todo momento.
 
 - **Autenticación SSO / CAS Automatizada:** Inicia sesión de forma desatendida a través del sistema corporativo de autenticación LDAP / CAS de la universidad mediante un navegador Chromium headless gobernado por Selenium WebDriver.
-- **Sincronización Incremental con Hashes SHA-256:** Para cada recurso descubierto en el curso, calcula su huella criptográfica SHA-256 y la contrasta contra una base de datos local SQLite. Si el archivo no ha sufrido modificaciones, se omite su descarga, reduciendo el tráfico y el tiempo de sincronización.
+- **Sincronización incremental:** lo que ya tienes igual no se vuelve a guardar. `crawler.py` compara la huella SHA-256 de cada recurso con las que guarda en SQLite; `refactored_crawler.py`, la versión sencilla, compara el tamaño o el contenido con lo que hay en la carpeta.
+- **Qué ha cambiado:** `apuntes.py` dice qué archivos de una carpeta son nuevos, han cambiado o ya no están desde la última vez, vengan de donde vengan.
 - **Normalización y Estructura Limpia:** Mapea automáticamente la estructura de categorías, temas y carpetas del aula virtual a un árbol de directorios local saneado, eliminando caracteres incompatibles con el sistema de archivos de Windows y Linux.
 
 ## Stack Técnico
@@ -41,6 +42,20 @@ export EGELA_PASS="tu-contraseña-ldap"
 # En PowerShell:
 # $env:EGELA_USER="tu-usuario-ldap"; $env:EGELA_PASS="tu-contraseña-ldap"
 
-# Ejecutar crawler de sincronización
+# Las direcciones de tus asignaturas, una por línea
+echo "https://egela.ehu.eus/course/view.php?id=12345" > cursos.txt
+
+# La versión sencilla
 python legacy_crawlers/refactored_crawler.py
+# O la completa, con huellas en SQLite y reintentos
+python legacy_crawlers/crawler.py
+
+# Qué hay de nuevo en una carpeta
+python apuntes.py CARPETA
+```
+
+### Pruebas
+
+```bash
+python -m unittest discover -s tests
 ```
